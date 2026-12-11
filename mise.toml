@@ -1,0 +1,35 @@
+# https://mise.jdx.dev/dev-tools/mise-lock.html#enabling-lockfiles
+[settings]
+# Push the MISE managed path to the front of the PATH variable
+activate_aggressive = true
+env_cache = true
+exec_auto_install = true
+github_attestations = true
+lockfile = true
+pin = true
+slsa = true
+
+lockfile_platforms = ["macos-arm64", "linux-x64"]
+
+[env]
+GH_REPO = "kquinsland/cheerble-wickedbone"
+
+[settings.python]
+uv_venv_auto = "create|source" # create .venv if missing, then activate
+
+[settings.pipx]
+uvx = true
+
+
+[tools]
+rumdl = "0.3.4"
+
+prek = "0.5.12"
+
+ruff = "0.17.5"
+
+uv = "0.13.10"
+
+ty = "0.0.114"
+
+"github:gastownhall/beads" = "v1.3.4"

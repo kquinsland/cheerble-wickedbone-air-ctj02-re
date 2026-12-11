@@ -1,0 +1,36 @@
+---
+repos:
+
+    # Standard fille formatting / hygiene
+    - repo: https://github.com/pre-commit/pre-commit-hooks
+      # See: https://github.com/pre-commit/pre-commit-hooks/releases
+      rev: v6.0.0
+      hooks:
+          - id: trailing-whitespace
+          - id: end-of-file-fixer
+
+    - repo: https://github.com/ericmjl/webp-pre-commit
+      rev: v0.0.8
+      hooks:
+          - id: convert-to-webp
+
+    # Fix any markdown issues w/ the rendered docs
+    - repo: local
+      hooks:
+          - id: rumdl
+            name: rumdl (mise)
+            entry: mise exec rumdl -- rumdl check --fix
+            language: system
+            types: [markdown]
+            # Release PR maintenance formats the generated changelog after creation.
+            exclude: ^CHANGELOG\.md$
+
+    - repo: https://github.com/astral-sh/ruff-pre-commit
+      rev: v0.17.6
+      hooks:
+          # Lint, fixing what can be automatically fixed
+          - id: ruff-check
+            args:
+                - --fix
+          # Format to ensure consistent style
+          - id: ruff-format

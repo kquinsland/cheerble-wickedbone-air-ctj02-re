@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "cheerble_wickedbone",
+  "project_id": "9020b978-aaa7-408f-9010-d547b10dbf11"
+}

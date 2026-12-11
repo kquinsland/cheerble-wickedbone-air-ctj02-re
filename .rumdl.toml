@@ -1,0 +1,12 @@
+#schema https://raw.githubusercontent.com/rvben/rumdl/refs/heads/main/docs/schemas/rumdl-output.schema.json
+[global]
+
+respect-gitignore = true
+
+
+[MD024]
+siblings-only = true
+
+
+[MD013]
+enabled = false

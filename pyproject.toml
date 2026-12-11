@@ -1,0 +1,14 @@
+[project]
+name = "cheerble-wickedbone"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = ["bleak>=3.0.2,<4"]
+
+[project.scripts]
+wickedbone = "cheerble_wickedbone.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]

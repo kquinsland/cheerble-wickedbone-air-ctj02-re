@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wickedbone Air</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #151615;
+  color: #f3f1e7;
+  --muted: #b7b8a9;
+  --border: #3e4238;
+  --panel: #21241e;
+  --accent: #dbf477;
+  --red: #ffb6a9;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 52rem; padding: 3rem 1.25rem; margin: auto; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(2rem, 7vw, 3.3rem); letter-spacing: -.06em; }
+h2 { font-size: 1.15rem; margin-bottom: 1.15rem; }
+#connection { color: var(--muted); font-size: .9rem; }
+#connection[data-online="true"] { color: var(--accent); }
+#error { color: var(--red); margin-bottom: 1rem; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; margin: 1.5rem 0 .8rem; }
+.metrics div { padding: .85rem; border: 1px solid var(--border); border-radius: .6rem; }
+dt, .hint { color: var(--muted); font-size: .85rem; }
+dd { margin-top: .25rem; font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.panels { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; }
+section { padding: 1.1rem; background: var(--panel); border: 1px solid var(--border); border-radius: .8rem; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset:disabled { opacity: .48; }
+button, select, input[type="number"] {
+  font: inherit;
+  min-height: 2.75rem;
+  color: inherit;
+  background: #30352a;
+  border: 1px solid #4a5142;
+  border-radius: .5rem;
+  padding: .55rem .75rem;
+}
+button:not(:disabled) { cursor: pointer; }
+button:not(:disabled):hover { background: #3f4835; }
+button:disabled { opacity: .48; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button[data-held], button[aria-pressed="true"] { background: var(--accent); color: #202517; }
+.dpad { display: grid; grid-template: repeat(3, 3.15rem) / repeat(3, minmax(2.8rem, 4.35rem)); gap: .35rem; justify-content: center; }
+.dpad button { user-select: none; touch-action: none; }
+.dpad button[data-drive] { font-size: 1.35rem; }
+.drive-options { display: flex; gap: .45rem; margin-bottom: .85rem; }
+.joystick {
+  --thumb-x: 0px;
+  --thumb-y: 0px;
+  width: min(65vw, 12.5rem);
+  aspect-ratio: 1;
+  margin: 0 auto .85rem;
+  position: relative;
+  border: 1px solid #59614d;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 49.6%, #3e4834 49.6% 50.4%, transparent 50.4%),
+    linear-gradient(transparent 49.6%, #3e4834 49.6% 50.4%, transparent 50.4%),
+    radial-gradient(circle closest-side, #1c2118 39%, #687653 39% 41%, #2a3423 41% 84%, #232c1e 84%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.joystick[data-held] { cursor: grabbing; }
+.joystick-thumb {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid #b0c877;
+  box-shadow: 0 3px 12px #13181095;
+  transform: translate(calc(-50% + var(--thumb-x)), calc(-50% + var(--thumb-y)));
+  pointer-events: none;
+}
+#joystick-stop { margin-top: .6rem; }
+.up { grid-area: 1 / 2; }
+.left { grid-area: 2 / 1; }
+.stop { grid-area: 2 / 2; color: var(--red); }
+.right { grid-area: 2 / 3; }
+.down { grid-area: 3 / 2; }
+.speed { display: flex; justify-content: space-between; margin-top: 1rem; }
+input[type="range"] { width: 100%; margin: .45rem 0 .9rem; accent-color: var(--accent); }
+.tricks, .sound { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.sound { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem; }
+.sound-hint { margin-top: .6rem; }
+.picker, .mode { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.picker { margin-top: 1rem; }
+.picker select { flex: 1; min-width: 10rem; }
+.mode { margin-bottom: .8rem; }
+.auto-settings { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .6rem; }
+.auto-settings input { min-width: 0; }
+#timer { margin: 1rem 0; font-variant-numeric: tabular-nums; }
+.auto-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.console { margin-top: .8rem; }
+.console h2 { margin-bottom: .65rem; }
+#console {
+  background: #161814;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--muted);
+  font: .78rem/1.55 ui-monospace, monospace;
+  height: 9rem;
+  margin: 0;
+  overflow: auto;
+  padding: .65rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 37rem) {
+  main { padding-top: 1.65rem; }
+  .panels { grid-template-columns: 1fr; }
+  .picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .picker label, .picker select { grid-column: 1 / -1; }
+  .picker select { min-width: 0; }
+}
+</style>
+  <script type="module">
+class TextConsole {
+  constructor(element, limit = 100) {
+    this.element = element;
+    this.limit = limit;
+    this.reset();
+  }
+
+  reset() {
+    this.cursor = 0;
+    this.element.replaceChildren();
+  }
+
+  append(entries) {
+    const follow = this.element.scrollHeight - this.element.scrollTop - this.element.clientHeight < 8;
+    for (const {sequence, timestamp, level, message} of entries) {
+      if (sequence <= this.cursor) continue;
+      const line = document.createElement("div");
+      line.textContent = [timestamp, level, message].join(" ");
+      this.element.append(line);
+      this.cursor = sequence;
+    }
+    while (this.element.children.length > this.limit) this.element.firstElementChild.remove();
+    if (follow) this.element.scrollTop = this.element.scrollHeight;
+  }
+}
+
+const DEAD_ZONE = 0.5;
+const RENEW_MS = 65;
+
+class Joystick {
+  constructor(element, {enabled, onEngage, onMove, onStop}) {
+    this.element = element;
+    this.enabled = enabled;
+    this.onEngage = onEngage;
+    this.onMove = onMove;
+    this.onStop = onStop;
+    this.pointer = null;
+    this.command = null;
+    this.renew = null;
+
+    element.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || this.pointer !== null || !this.enabled()) return;
+      this.onEngage();
+      this.pointer = event.pointerId;
+      element.setPointerCapture(event.pointerId);
+      element.dataset.held = "";
+      this.update(event);
+    });
+    element.addEventListener("pointermove", (event) => {
+      if (event.pointerId === this.pointer) this.update(event);
+    });
+    for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      element.addEventListener(name, (event) => {
+        if (event.pointerId === this.pointer) this.release();
+      });
+    }
+  }
+
+  position(x, y) {
+    this.element.style.setProperty("--thumb-x", x + "px");
+    this.element.style.setProperty("--thumb-y", y + "px");
+  }
+
+  update(event) {
+    const bounds = this.element.getBoundingClientRect();
+    const radius = bounds.width * 0.4;
+    if (!radius) return;
+    const x = event.clientX - bounds.left - bounds.width / 2;
+    const y = event.clientY - bounds.top - bounds.height / 2;
+    const distance = Math.hypot(x, y);
+    const factor = distance > radius ? radius / distance : 1;
+    this.position(x * factor, y * factor);
+    const strength = Math.min(1, distance / radius);
+    if (strength < DEAD_ZONE) {
+      this.endMotion(true);
+      return;
+    }
+    const begin = this.command === null;
+    const degrees = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+    this.command = {
+      angle: Math.min(239, Math.round(degrees / 1.5)),
+      speed: Math.round(strength * 100),
+    };
+    if (begin) {
+      this.onMove({...this.command, begin: true});
+      this.renew = setInterval(() => {
+        if (this.enabled() && this.command) this.onMove(this.command);
+      }, RENEW_MS);
+    }
+  }
+
+  endMotion(stop) {
+    clearInterval(this.renew);
+    if (this.command && stop) this.onStop();
+    this.command = null;
+  }
+
+  release(stop = true) {
+    this.pointer = null;
+    this.element.removeAttribute("data-held");
+    this.position(0, 0);
+    this.endMotion(stop);
+  }
+}
+
+const TOY_SERVICE = "dc05fae0-38af-5490-4a47-a05d0000f420";
+const TOY_WRITE = "dc05fae1-38af-5490-4a47-a05d0000f420";
+const TOY_NOTIFY = "dc05fae2-38af-5490-4a47-a05d0000f420";
+
+const BoneCommand = Object.freeze({
+  MOVE: 0x01, TRICK: 0x02, SET_MODE: 0x03, GET_MODE: 0x04, BATTERY: 0x07,
+  BARK: 0x08, SET_SOUND: 0x09, GET_SOUND: 0x0a, LEGACY_VERSION: 0x21, VERSION: 0x41,
+});
+
+const chooseWickedbone = (bluetooth) => bluetooth.requestDevice({
+  filters: [{name: "Cheerble_CTJ02"}],
+  optionalServices: [TOY_SERVICE],
+});
+
+function boneFrame(command, payload = []) {
+  const frame = Uint8Array.of(0xa7, payload.length + 2, command, ...payload, 0);
+  for (let i = 1; i < frame.length - 1; i++) frame[frame.length - 1] ^= frame[i];
+  return frame;
+}
+
+function parseNotification(value) {
+  if (!value || value.byteLength < 4 || value.getUint8(0) !== 0xa8) return null;
+  const end = value.getUint8(1) + 2;
+  if (end < 4 || end > value.byteLength) return null;
+  let checksum = 0;
+  for (let i = 1; i < end; i++) checksum ^= value.getUint8(i);
+  if (checksum) return null;
+  return [value.getUint8(2), new DataView(value.buffer, value.byteOffset + 3, end - 4)];
+}
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function bluetoothDeadline(operation, milliseconds, message) {
+  let timer;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), milliseconds);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+class BoneBluetooth {
+  constructor(device, onDisconnect) {
+    this.device = device;
+    this.onDisconnect = onDisconnect;
+    this.onPacket = ({target}) => {
+      const packet = parseNotification(target.value);
+      if (packet && this.waiting?.command === packet[0]) this.waiting.resolve(packet[1]);
+    };
+    this.onLinkLost = () => {
+      this.detach();
+      this.onDisconnect();
+    };
+  }
+
+  async open() {
+    const setup = async () => {
+      const server = await this.device.gatt.connect();
+      if (this.closed) {
+        server.disconnect();
+        throw new Error("Connection was canceled");
+      }
+      const service = await server.getPrimaryService(TOY_SERVICE);
+      this.writer = await service.getCharacteristic(TOY_WRITE);
+      this.notifications = await service.getCharacteristic(TOY_NOTIFY);
+      if (this.closed) return;
+      this.notifications.addEventListener("characteristicvaluechanged", this.onPacket);
+      await this.notifications.startNotifications();
+    };
+    this.device.addEventListener("gattserverdisconnected", this.onLinkLost);
+    try {
+      await bluetoothDeadline(setup(), 15000, "Bluetooth connection timed out");
+    } catch (error) {
+      this.close();
+      throw error;
+    }
+  }
+
+  get connected() {
+    return !this.closed && Boolean(this.device.gatt.connected && this.notifications);
+  }
+
+  detach() {
+    this.closed = true;
+    this.waiting?.reject(new Error("Toy disconnected"));
+    this.device.removeEventListener("gattserverdisconnected", this.onLinkLost);
+    this.notifications?.removeEventListener("characteristicvaluechanged", this.onPacket);
+  }
+
+  close() {
+    this.detach();
+    if (this.device.gatt.connected) this.device.gatt.disconnect();
+  }
+
+  async write(command, payload = [], response = true) {
+    if (!this.connected) throw new Error("Toy is disconnected");
+    const frame = boneFrame(command, payload);
+    const operation = response
+      ? this.writer.writeValueWithResponse(frame)
+      : this.writer.writeValueWithoutResponse(frame);
+    try {
+      await bluetoothDeadline(operation, 1200, "Bluetooth write timed out");
+    } catch (error) {
+      if (error.message === "Bluetooth write timed out") {
+        this.close();
+        this.onDisconnect();
+      }
+      throw error;
+    }
+  }
+
+  async query(command, timeout = 750) {
+    let resolve, reject;
+    const packet = new Promise((success, failure) => { resolve = success; reject = failure; });
+    packet.catch(() => {});
+    this.waiting = {command, resolve, reject};
+    try {
+      await this.write(command);
+      return await bluetoothDeadline(packet, timeout, "Toy did not answer the Bluetooth query");
+    } finally {
+      this.waiting = null;
+    }
+  }
+
+  async version() {
+    let modern;
+    try {
+      modern = await this.query(BoneCommand.VERSION);
+    } catch (error) {
+      if (!this.connected || error.message !== "Toy did not answer the Bluetooth query") throw error;
+    }
+    if (modern?.byteLength === 4) {
+      return [modern.getUint8(0), modern.getUint8(1), modern.getUint16(2)].join(".");
+    }
+    const legacy = await this.query(BoneCommand.LEGACY_VERSION);
+    if (legacy.byteLength !== 3) throw new Error("Invalid firmware version response");
+    return [legacy.getUint8(0), legacy.getUint8(1), String(legacy.getUint8(2)).padStart(2, "0")].join(".");
+  }
+
+  async battery() {
+    return Math.min(100, (await this.query(BoneCommand.BATTERY)).getUint8(0));
+  }
+
+  async sound() {
+    return (await this.query(BoneCommand.GET_SOUND)).getUint8(0) !== 0;
+  }
+
+  async mode() {
+    const data = await this.query(BoneCommand.GET_MODE);
+    return {
+      mode: data.getUint8(0),
+      remaining: data.byteLength >= 3 ? data.getUint16(1) : 0,
+      total: data.byteLength >= 5 ? data.getUint16(3) : 0,
+      action: data.byteLength >= 6 ? data.getUint8(5) : 0,
+    };
+  }
+
+  setMode(mode, start, remaining = 0, total = 0, action = 0) {
+    return this.write(BoneCommand.SET_MODE,
+      [mode, Number(start), remaining >> 8, remaining & 255, total >> 8, total & 255, action],
+      false);
+  }
+
+  move(direction, speed, angle = 0, flag = 0) {
+    return this.write(BoneCommand.MOVE, [direction, speed, flag, 0, angle], false);
+  }
+}
+
+
+const FRAME_MS = 1000 / 30;
+const LEASE_MS = 400;
+const TAP_MS = 1000;
+const HEADINGS = {forward: 0, back: 120, left: 180, right: 60};
+const TRICKS = ["spin", "swing", "turn", "snake", "drift", "circle"];
+
+function autoTimer(total = 0, action = 0, end = null, paused = 0) {
+  return {total, action, end, paused};
+}
+
+class StandaloneController {
+  constructor(receive, bluetooth = globalThis.navigator?.bluetooth) {
+    this.receive = receive;
+    this.bluetooth = bluetooth;
+    this.devices = new Map();
+    this.target = null;
+    this.link = null;
+    this.mode = null;
+    this.manual = false;
+    this.automatic = autoTimer();
+    this.battery = this.firmware = this.sound = null;
+    this.drive = null;
+    this.queue = Promise.resolve();
+    this.timer = null;
+    this.tickPending = false;
+    this.nextBattery = Infinity;
+    this.epoch = 0;
+    this.logs = [];
+    this.sequence = 0;
+    this.connecting = false;
+    this.scanning = false;
+    this.error = null;
+    if (!bluetooth) {
+      this.error = globalThis.isSecureContext === false
+        ? "Web Bluetooth requires HTTPS or localhost. Open the page on the server device via localhost, or serve it over HTTPS."
+        : "This browser or platform does not expose Web Bluetooth. Open this page in a Web Bluetooth capable browser.";
+    }
+  }
+
+  log(message, level = "INFO") {
+    const timestamp = new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
+    this.logs.push({sequence: ++this.sequence, timestamp, level, message});
+    if (this.logs.length > 100) this.logs.shift();
+  }
+
+  autoStatus() {
+    const timer = this.automatic;
+    const remaining = timer.end === null ? timer.paused : Math.max(0, Math.ceil((timer.end - performance.now()) / 1000));
+    const state = remaining ? timer.end === null ? "paused" : "running" : "idle";
+    return {remaining, state, total: timer.total, action: timer.action};
+  }
+
+  status(after = 0) {
+    return {
+      address: this.link?.device.id ?? null,
+      target: this.target,
+      available: Boolean(this.bluetooth),
+      connection_enabled: Boolean(this.link || this.connecting),
+      connected: Boolean(this.link?.connected && !this.connecting),
+      connecting: this.connecting,
+      error: this.error,
+      driving: Boolean(this.drive),
+      toys: Array.from(this.devices.values(), (device) => ({
+        address: device.id, name: device.name || "Wickedbone Air",
+      })),
+      mode: this.mode,
+      automatic: this.autoStatus(),
+      battery: this.battery,
+      version: this.firmware,
+      sound: this.sound,
+      logs: this.logs.filter((entry) => entry.sequence > after),
+    };
+  }
+
+  update(op = null, after = 0) {
+    this.receive({ok: true, op, status: this.status(after)});
+  }
+
+  enqueue(operation) {
+    const result = this.queue.then(operation);
+    this.queue = result.catch(() => {});
+    return result;
+  }
+
+  send(message) {
+    const {op} = message;
+    if (op === "status") {
+      this.update(op, message.after);
+      return true;
+    }
+    if (op === "scan") {
+      // requestDevice has to be invoked within the browser's click activation.
+      this.scan();
+      return true;
+    }
+    if (["stop", "connect", "disconnect", "mode", "automatic", "trick"].includes(op)) {
+      this.epoch++;
+      if (this.drive) this.drive.expires = 0;
+    }
+    const epoch = this.epoch;
+    const sent = performance.now();
+    this.enqueue(async () => {
+      try {
+        if (op === "drive" && (epoch !== this.epoch || performance.now() - sent > LEASE_MS)) return;
+        await this.execute(message, epoch);
+        this.update(op);
+      } catch (error) {
+        this.fail(op, error);
+      }
+    });
+    return true;
+  }
+
+  fail(op, error) {
+    this.log(error.message, "WARN");
+    this.receive({ok: false, op, error: error.message});
+  }
+
+  async scan() {
+    if (this.scanning) return;
+    this.scanning = true;
+    try {
+      if (!this.bluetooth) throw new Error(this.error);
+      const device = await chooseWickedbone(this.bluetooth);
+      this.devices.set(device.id, device);
+      this.target = device.id;
+      this.log("Selected " + (device.name || "Wickedbone Air"));
+      this.update("scan");
+    } catch (error) {
+      if (error.name === "NotFoundError") this.update("scan");
+      else this.fail("scan", error);
+    } finally {
+      this.scanning = false;
+    }
+  }
+
+  clearLink() {
+    clearInterval(this.timer);
+    this.timer = null;
+    this.drive = this.link = null;
+    this.mode = this.battery = this.firmware = this.sound = null;
+    this.manual = false;
+    this.automatic = autoTimer();
+    this.nextBattery = Infinity;
+  }
+
+  async disconnect() {
+    const link = this.link;
+    if (!link) return;
+    try {
+      if (link.connected && this.drive) await this.stop(link);
+    } finally {
+      link.close();
+      this.clearLink();
+      this.log("Disconnected");
+    }
+  }
+
+  async connect(id) {
+    const device = this.devices.get(id);
+    if (!device) throw new Error("Choose a toy first");
+    if (this.link?.connected && this.link.device === device) return;
+    await this.disconnect();
+    this.target = id;
+    this.connecting = true;
+    this.error = null;
+    this.update();
+    const link = new BoneBluetooth(device, () => {
+      if (this.link !== link) return;
+      this.epoch++;
+      this.clearLink();
+      this.error = "The toy disconnected. Select Connect to try again.";
+      this.log(this.error, "WARN");
+      this.update();
+    });
+    this.link = link;
+    try {
+      await link.open();
+      await this.readInitialState(link);
+      if (!link.connected || this.link !== link) throw new Error("Toy disconnected during setup");
+      this.nextBattery = performance.now() + 15000;
+      this.timer = setInterval(() => this.scheduleTick(), FRAME_MS);
+      this.log("Connected to " + (device.name || "Wickedbone Air"));
+    } catch (error) {
+      link.close();
+      this.clearLink();
+      throw error;
+    } finally {
+      this.connecting = false;
+      this.update();
+    }
+  }
+
+  async readInitialState(link) {
+    const reads = [
+      ["mode", () => link.mode(), (report) => {
+        this.mode = report.mode === 2 ? "auto" : "manual";
+        if (report.mode === 2) {
+          this.automatic = autoTimer(report.total, report.action,
+            report.remaining ? performance.now() + report.remaining * 1000 : null);
+        }
+      }],
+      ["version", () => link.version(), (value) => { this.firmware = value; }],
+      ["battery", () => link.battery(), (value) => { this.battery = value; }],
+      ["sound", () => link.sound(), (value) => { this.sound = value; }],
+    ];
+    for (const [name, read, save] of reads) {
+      try {
+        save(await read());
+      } catch (error) {
+        if (!link.connected) throw error;
+        this.log("Could not read " + name + ": " + error.message, "WARN");
+      }
+    }
+  }
+
+  scheduleTick() {
+    if (this.tickPending || !this.link || (!this.drive && performance.now() < this.nextBattery)) return;
+    this.tickPending = true;
+    const link = this.link;
+    this.enqueue(async () => {
+      try {
+        if (!link.connected || this.link !== link) return;
+        if (this.drive && performance.now() >= this.drive.expires) {
+          await this.stop(link);
+          this.update();
+        } else if (this.drive) {
+          await this.writeDrive(link);
+        } else if (performance.now() >= this.nextBattery) {
+          this.nextBattery = performance.now() + 15000;
+          this.battery = await link.battery();
+          this.update();
+        }
+      } catch (error) {
+        if (this.drive && link.connected) {
+          try {
+            await this.stop(link);
+          } catch {
+            await this.disconnect();
+          }
+        }
+        this.fail(null, error);
+        this.update();
+      } finally {
+        this.tickPending = false;
+      }
+    });
+  }
+
+  async stop(link) {
+    const frames = this.drive ? 4 : 1;
+    this.drive = null;
+    for (let i = 0; i < frames && link.connected; i++) {
+      if (i) await delay(FRAME_MS);
+      await link.move(3, 0);
+    }
+    this.log("Drive stopped");
+  }
+
+  async chooseMode(link, mode) {
+    if ((mode === "manual" && this.manual) || (mode === "auto" && this.mode === "auto")) return;
+    if (this.drive) await this.stop(link);
+    if (this.mode === "auto") await link.setMode(2, false, 0, 0, this.automatic.action);
+    await link.setMode(mode === "auto" ? 2 : 1, false);
+    this.mode = mode;
+    this.manual = mode === "manual";
+    this.automatic = autoTimer();
+    this.log("Mode set to " + (this.manual ? "Manual" : "Automatic"));
+  }
+
+  async writeDrive(link) {
+    const drive = this.drive;
+    const initial = Math.min(60, drive.speed);
+    const ramp = Math.min(1, (performance.now() - drive.started) / 130);
+    await link.move(drive.direction, Math.round(initial + (drive.speed - initial) * ramp),
+      drive.angle, drive.flag);
+  }
+
+  async driveCommand(link, message, epoch) {
+    const prior = this.drive;
+    const fresh = message.begin || !prior || prior.expires <= performance.now();
+    const angle = message.direction === "joystick" ? message.angle : HEADINGS[message.direction];
+    const speed = message.speed;
+    if (!Number.isInteger(angle) || angle < 0 || angle > 239 ||
+        !Number.isInteger(speed) || speed < 1 || speed > 100) {
+      throw new Error("Invalid drive heading or speed");
+    }
+    const previousDirection = message.direction === "joystick" && !fresh ? prior.direction : 2;
+    const direction = angle <= 80 || angle >= 160 ? 1 : previousDirection;
+    const flag = fresh ? Number(angle !== 0) : (prior.flag + Number(angle !== prior.angle)) % 16;
+    await this.chooseMode(link, "manual");
+    if (fresh) {
+      if (prior) await this.stop(link);
+      for (let i = 0; i < 4 && epoch === this.epoch; i++) {
+        await link.move(0, 0);
+        await delay(FRAME_MS);
+      }
+    }
+    if (epoch !== this.epoch) return;
+    const now = performance.now();
+    this.drive = {direction, angle, flag, speed, started: fresh ? now : prior.started,
+      expires: now + LEASE_MS};
+    if (fresh) {
+      await this.writeDrive(link);
+      this.log("Drive " + message.direction + " at " + speed + "%");
+    }
+  }
+
+  async automaticCommand(link, message) {
+    const {action, seconds, preset} = message;
+    const timer = this.autoStatus();
+    switch (action) {
+      case "start":
+        if (!Number.isInteger(seconds) || seconds < 1 || seconds > 1200 || ![0, 1].includes(preset)) {
+          throw new Error("Invalid Automatic duration or activity");
+        }
+        await this.chooseMode(link, "auto");
+        await link.setMode(2, true, seconds, seconds, preset);
+        this.automatic = autoTimer(seconds, preset, performance.now() + seconds * 1000);
+        break;
+      case "pause":
+        if (timer.state !== "running") throw new Error("No Automatic run to pause");
+        await link.setMode(2, false, timer.remaining, 0, timer.action);
+        this.automatic = autoTimer(timer.total, timer.action, null, timer.remaining);
+        break;
+      case "resume":
+        if (timer.state !== "paused") throw new Error("No Automatic run to resume");
+        await link.setMode(2, true, timer.remaining, timer.total, timer.action);
+        this.automatic = autoTimer(timer.total, timer.action, performance.now() + timer.remaining * 1000);
+        break;
+      case "stop":
+        if (this.mode !== "auto") throw new Error("Select Automatic first");
+        await link.setMode(2, false, 0, 0, timer.action);
+        this.automatic = autoTimer(0, timer.action);
+        break;
+      default: throw new Error("Unknown Automatic command");
+    }
+    this.log("Automatic " + action);
+  }
+
+  async execute(message, epoch) {
+    const {op} = message;
+    if (op === "connect") return this.connect(message.address);
+    if (op === "disconnect") return this.disconnect();
+    const link = this.link;
+    if (!link?.connected || this.connecting) throw new Error("Toy is disconnected");
+    switch (op) {
+      case "drive": return this.driveCommand(link, message, epoch);
+      case "tap":
+        if (this.drive) this.drive.expires = Math.max(this.drive.expires, this.drive.started + TAP_MS);
+        break;
+      case "stop": return this.stop(link);
+      case "mode":
+        if (!["manual", "auto"].includes(message.mode)) throw new Error("Unknown mode");
+        return this.chooseMode(link, message.mode);
+      case "automatic": return this.automaticCommand(link, message);
+      case "trick": {
+        const preset = TRICKS.indexOf(message.name);
+        if (preset < 0) throw new Error("Unknown trick");
+        if (this.drive) await this.stop(link);
+        await this.chooseMode(link, "manual");
+        await link.write(BoneCommand.TRICK, [preset + 1], false);
+        this.log("Trick: " + message.name);
+        break;
+      }
+      case "bark":
+        await link.write(BoneCommand.BARK);
+        this.log("Make sound");
+        break;
+      case "sound":
+        if (typeof message.enabled !== "boolean") throw new Error("Invalid sound setting");
+        await link.write(BoneCommand.SET_SOUND, [Number(message.enabled)]);
+        this.sound = await link.sound();
+        if (this.sound !== message.enabled) throw new Error("Toy did not confirm the sound setting");
+        this.log("Sound " + (this.sound ? "on" : "off"));
+        break;
+      default: throw new Error("Unknown command");
+    }
+  }
+}
+
+
+const byId = (id) => document.getElementById(id);
+const speed = byId("speed");
+const error = byId("error");
+const toySelect = byId("toy");
+const activity = byId("activity");
+const minutes = byId("minutes");
+const log = new TextConsole(byId("console"));
+const controller = new StandaloneController(receive);
+const TAP_THRESHOLD_MS = 220;
+const directions = new Map([
+  ["ArrowUp", "forward"], ["ArrowLeft", "left"],
+  ["ArrowDown", "back"], ["ArrowRight", "right"],
+]);
+let status = {};
+let held = null;
+let renew = null;
+let pendingButton = null;
+let tapAcknowledged = false;
+let connectionError = false;
+let scanning = false;
+let lastToyList = "";
+let lastAutoKey = "";
+let driveControl = window.matchMedia("(any-pointer: coarse)").matches ? "joystick" : "dpad";
+const joystick = new Joystick(byId("joystick"), {
+  enabled: () => driveControl === "joystick" && status.connected && status.mode !== "auto" && !scanning,
+  onEngage: () => {
+    release();
+    showError("");
+  },
+  onMove: (command) => send({op: "drive", direction: "joystick", ...command}),
+  onStop: () => send({op: "stop"}),
+});
+
+function showError(message) {
+  error.textContent = message || "";
+  error.hidden = !message;
+}
+
+function renderPicker() {
+  const available = status.toys ?? [];
+  const signature = JSON.stringify([available, status.address, status.target]);
+  if (signature !== lastToyList) {
+    const selected = toySelect.value;
+    toySelect.replaceChildren(new Option(available.length ? "Select a toy" : "No toy selected", ""));
+    for (const toy of available) {
+      const name = [toy.serial || toy.name || toy.address, toy.battery == null ? "" : toy.battery + "%"]
+        .filter(Boolean).join(" · ");
+      toySelect.add(new Option(name, toy.address));
+    }
+    const paired = status.target ?? status.address;
+    if (paired && !available.some((toy) => toy.address === paired)) {
+      toySelect.add(new Option(paired, paired));
+    }
+    toySelect.value = [selected, status.target, status.address].find((address) =>
+      address && [...toySelect.options].some((option) => option.value === address)
+    ) ?? "";
+    lastToyList = signature;
+  }
+  byId("scan").textContent = scanning ? "Choosing…" : "Choose toy";
+  byId("scan").disabled = scanning || !status.available || status.connecting;
+  toySelect.disabled = scanning || status.connecting || toySelect.options.length < 2;
+  byId("connect-toy").disabled = scanning || status.connecting || !toySelect.value ||
+    (status.connected && toySelect.value === status.address);
+  byId("disconnect-toy").disabled = !status.connection_enabled;
+}
+
+function renderAutomatic() {
+  const timer = status.automatic ?? {};
+  const active = timer.state === "running" || timer.state === "paused";
+  const autoKey = [status.address, status.mode, timer.action, timer.total].join("/");
+  if (status.mode === "auto" && autoKey !== lastAutoKey) {
+    activity.value = String(timer.action ?? 0);
+    if (timer.total >= 60) minutes.value = Math.ceil(timer.total / 60);
+    lastAutoKey = autoKey;
+  }
+  const remaining = timer.remaining ?? 0;
+  const time = Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
+  byId("timer").textContent = active
+    ? (timer.state === "paused" ? "Paused · " : "Running · ") + time : "Idle";
+  byId("auto-start").disabled = active;
+  byId("auto-pause").disabled = !active;
+  byId("auto-pause").textContent = timer.state === "paused" ? "Resume" : "Pause";
+  byId("auto-stop").disabled = !active;
+  minutes.disabled = active;
+  activity.disabled = active;
+}
+
+function render(next) {
+  status = next;
+  if (status.driving === false && tapAcknowledged) {
+    tapAcknowledged = false;
+    pendingButton = null;
+  }
+  const connected = Boolean(status.connected);
+  const auto = connected && status.mode === "auto";
+  const connectionLabel = status.connecting ? "Connecting to toy…" : "Toy disconnected";
+  byId("connection").textContent = connected ? "Toy connected" : connectionLabel;
+  byId("connection").dataset.online = String(connected);
+  byId("battery").textContent = status.battery == null ? "—" : status.battery + "%";
+  byId("version").textContent = status.version ?? "—";
+  byId("sound-state").textContent = status.sound == null ? "—" : status.sound ? "On" : "Off";
+  byId("sound-toggle").setAttribute("aria-pressed", String(status.sound === true));
+  byId("manual").setAttribute("aria-pressed", String(connected && !auto));
+  byId("auto").setAttribute("aria-pressed", String(auto));
+  byId("manual").disabled = !connected;
+  byId("auto").disabled = !connected;
+  byId("manual-panel").hidden = auto;
+  byId("auto-panel").hidden = !auto;
+  byId("drive-controls").disabled = !connected || scanning;
+  byId("auto-controls").disabled = !connected || scanning;
+  byId("trick-controls").disabled = !connected || scanning;
+  for (const button of document.querySelectorAll("[data-trick]")) button.disabled = auto;
+  if (!connected || auto || scanning) {
+    release(false);
+    joystick.release(false);
+  }
+  renderPicker();
+  renderAutomatic();
+}
+
+function send(command) {
+  return controller.send(command);
+}
+
+function receive(reply) {
+  if (reply.op === "scan") scanning = false;
+  if (!reply.ok) {
+    release(false);
+    joystick.release(false);
+    render(status);
+    showError(reply.error);
+    return;
+  }
+  const newTarget = reply.op === "scan" && reply.status.target !== status.target;
+  if (reply.op === "tap" && pendingButton) tapAcknowledged = true;
+  if (reply.status.logs) log.append(reply.status.logs);
+  render(reply.status);
+  if (newTarget) {
+    toySelect.value = status.target;
+    renderPicker();
+  }
+  if (reply.status.error && !status.connected) {
+    connectionError = true;
+    showError(reply.status.error);
+  } else if (connectionError) {
+    connectionError = false;
+    showError("");
+  }
+}
+
+function release(stop = true, tap = false) {
+  const pending = pendingButton !== null;
+  pendingButton = null;
+  tapAcknowledged = false;
+  if (!held && !pending) return;
+  const gesture = held;
+  if (gesture) gesture.button.removeAttribute("data-held");
+  held = null;
+  clearInterval(renew);
+  if (!stop) return;
+  if (gesture && tap && performance.now() - gesture.start < TAP_THRESHOLD_MS) {
+    if (send({op: "tap"})) pendingButton = gesture.button;
+  } else {
+    send({op: "stop"});
+  }
+}
+
+function drive(button, input) {
+  if (!status.connected || status.mode === "auto" || scanning || held?.input === input) return;
+  joystick.release();
+  const continuing = pendingButton === button;
+  release(false);
+  showError("");
+  held = {button, input, start: performance.now()};
+  button.dataset.held = "";
+  const move = (begin = false) =>
+    send({op: "drive", direction: button.dataset.drive, speed: Number(speed.value), begin});
+  move(!continuing);
+  renew = setInterval(move, 100);
+}
+
+for (const button of document.querySelectorAll("[data-drive]")) {
+  button.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    drive(button, event.pointerId);
+  });
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(name, (event) => {
+      if (held?.input === event.pointerId) release(true, name === "pointerup");
+    });
+  }
+  button.addEventListener("click", (event) => {
+    if (event.detail !== 0) return;
+    drive(button, "activation");
+    release(true, true);
+  });
+}
+
+function action(message) {
+  release(message.op !== "stop");
+  joystick.release(message.op !== "stop");
+  showError("");
+  send(message);
+}
+
+byId("scan").addEventListener("click", () => {
+  release();
+  joystick.release();
+  showError("");
+  scanning = true;
+  if (!send({op: "scan"})) scanning = false;
+  render(status);
+});
+toySelect.addEventListener("change", renderPicker);
+byId("connect-toy").addEventListener("click", () => action({op: "connect", address: toySelect.value}));
+byId("disconnect-toy").addEventListener("click", () => action({op: "disconnect"}));
+byId("manual").addEventListener("click", () => action({op: "mode", mode: "manual"}));
+byId("auto").addEventListener("click", () => action({op: "mode", mode: "auto"}));
+byId("auto-start").addEventListener("click", () => {
+  if (!minutes.reportValidity()) return;
+  action({op: "automatic", action: "start", seconds: 60 * Number(minutes.value), preset: Number(activity.value)});
+});
+byId("auto-pause").addEventListener("click", () => {
+  action({op: "automatic", action: status.automatic.state === "paused" ? "resume" : "pause"});
+});
+byId("auto-stop").addEventListener("click", () => action({op: "automatic", action: "stop"}));
+byId("stop").addEventListener("click", () => action({op: "stop"}));
+byId("joystick-stop").addEventListener("click", () => action({op: "stop"}));
+byId("bark").addEventListener("click", () => action({op: "bark"}));
+byId("sound-toggle").addEventListener("click", () => action({op: "sound", enabled: !status.sound}));
+for (const button of document.querySelectorAll("[data-trick]")) {
+  button.addEventListener("click", () => action({op: "trick", name: button.dataset.trick}));
+}
+speed.addEventListener("input", () => { byId("speed-value").value = speed.value + "%"; });
+window.addEventListener("keydown", (event) => {
+  if (status.connected && event.key === "Escape" && status.mode !== "auto") {
+    event.preventDefault();
+    if (!event.repeat) action({op: "stop"});
+    return;
+  }
+  if (!status.connected || status.mode === "auto" || scanning ||
+      event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+  const direction = directions.get(event.key);
+  if (direction) {
+    event.preventDefault();
+    if (!event.repeat) drive(document.querySelector('[data-drive="' + direction + '"]'), event.key);
+  } else if (event.code === "Space" && !(event.target instanceof HTMLButtonElement)) {
+    event.preventDefault();
+    if (!event.repeat) action({op: "stop"});
+  }
+});
+window.addEventListener("keyup", (event) => {
+  if (held?.input === event.key) release(true, true);
+});
+function chooseControl(control) {
+  if (control !== driveControl) {
+    release();
+    joystick.release();
+  }
+  driveControl = control;
+  byId("dpad-panel").hidden = control !== "dpad";
+  byId("joystick-panel").hidden = control !== "joystick";
+  byId("choose-dpad").setAttribute("aria-pressed", String(control === "dpad"));
+  byId("choose-joystick").setAttribute("aria-pressed", String(control === "joystick"));
+}
+
+byId("choose-dpad").addEventListener("click", () => chooseControl("dpad"));
+byId("choose-joystick").addEventListener("click", () => chooseControl("joystick"));
+chooseControl(driveControl);
+
+function releaseControls() {
+  release();
+  joystick.release();
+}
+
+window.addEventListener("blur", releaseControls);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) releaseControls();
+});
+window.addEventListener("pagehide", () => {
+  releaseControls();
+  send({op: "disconnect"});
+});
+setInterval(() => send({op: "status", after: log.cursor}), 500);
+controller.update();
+</script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Wickedbone Air</h1>
+      <p id="connection" role="status">Toy disconnected</p>
+    </header>
+    <div class="picker">
+      <label for="toy">Toy</label>
+      <select id="toy" disabled><option value="">No toy selected</option></select>
+      <button id="scan" disabled>Choose toy</button>
+      <button id="connect-toy" disabled>Connect</button>
+      <button id="disconnect-toy" disabled>Disconnect</button>
+    </div>
+    <dl class="metrics">
+      <div><dt>Battery</dt><dd id="battery">—</dd></div>
+      <div><dt>Firmware</dt><dd id="version">—</dd></div>
+      <div><dt>Sound</dt><dd id="sound-state">—</dd></div>
+    </dl>
+    <p id="error" role="alert" hidden></p>
+    <div class="mode" aria-label="Control mode">
+      <button id="manual" aria-pressed="false" disabled>Manual</button>
+      <button id="auto" aria-pressed="false" disabled>Automatic</button>
+    </div>
+    <div class="panels">
+      <section id="manual-panel" aria-labelledby="drive">
+        <h2 id="drive">Drive</h2>
+        <fieldset id="drive-controls" disabled>
+          <div class="drive-options" aria-label="Drive control">
+            <button id="choose-dpad" aria-pressed="true">D-pad</button>
+            <button id="choose-joystick" aria-pressed="false">Joystick</button>
+          </div>
+          <div id="dpad-panel">
+            <div class="dpad">
+              <button class="up" data-drive="forward" aria-label="Forward">↑</button>
+              <button class="left" data-drive="left" aria-label="Left">←</button>
+              <button class="stop" id="stop">Stop</button>
+              <button class="right" data-drive="right" aria-label="Right">→</button>
+              <button class="down" data-drive="back" aria-label="Backward">↓</button>
+            </div>
+            <label class="speed" for="speed">Speed <output id="speed-value">100%</output></label>
+            <input id="speed" type="range" min="10" max="100" step="5" value="100">
+            <p class="hint">Arrows set a heading. Tap to nudge, or hold to keep driving. Esc stops.</p>
+          </div>
+          <div id="joystick-panel" hidden>
+            <div id="joystick" class="joystick" role="group" aria-label="360-degree joystick" aria-describedby="joystick-hint">
+              <div class="joystick-thumb" aria-hidden="true"></div>
+            </div>
+            <p id="joystick-hint" class="hint">Drag outward to steer and set speed. Release to stop.</p>
+            <button id="joystick-stop" class="stop">Stop</button>
+          </div>
+        </fieldset>
+      </section>
+      <section id="auto-panel" aria-labelledby="auto-heading" hidden>
+        <h2 id="auto-heading">Automatic</h2>
+        <fieldset id="auto-controls" disabled>
+          <div class="auto-settings">
+            <label for="activity">Activity</label>
+            <select id="activity">
+              <option value="0">Explore</option>
+              <option value="1">Tricks</option>
+            </select>
+            <label for="minutes">Minutes</label>
+            <input id="minutes" type="number" min="1" max="20" value="5" required>
+          </div>
+          <p id="timer" role="status">Idle</p>
+          <div class="auto-actions">
+            <button id="auto-start">Start</button>
+            <button id="auto-pause" disabled>Pause</button>
+            <button id="auto-stop" disabled>Stop</button>
+          </div>
+        </fieldset>
+      </section>
+      <section aria-labelledby="tricks">
+        <h2 id="tricks">Tricks</h2>
+        <fieldset id="trick-controls" disabled>
+          <div class="tricks">
+            <button data-trick="spin">Spin</button>
+            <button data-trick="swing">Swing</button>
+            <button data-trick="turn">180° Turn</button>
+            <button data-trick="snake">Snake</button>
+            <button data-trick="drift">Drift</button>
+            <button data-trick="circle">Circle</button>
+          </div>
+          <div class="sound">
+            <button id="bark">Bark now</button>
+            <button id="sound-toggle" aria-pressed="false">Toy sound setting</button>
+          </div>
+          <p class="hint sound-hint">Bark now plays even when the toy sound setting is off.</p>
+        </fieldset>
+      </section>
+    </div>
+    <section class="console" aria-labelledby="console-heading">
+      <h2 id="console-heading">Bluetooth console</h2>
+      <pre id="console" tabindex="0" aria-label="Bluetooth log"></pre>
+    </section>
+  </main>
+</body>
+</html>

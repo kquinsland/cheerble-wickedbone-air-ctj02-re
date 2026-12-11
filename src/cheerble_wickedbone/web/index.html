@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wickedbone Air</title>
+  <link rel="stylesheet" href="/assets/controller.css">
+  <script src="/assets/controller.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Wickedbone Air</h1>
+      <p id="connection" role="status">Toy disconnected</p>
+    </header>
+    <div class="picker">
+      <label for="toy">Toy</label>
+      <select id="toy" disabled><option value="">No toy selected</option></select>
+      <button id="scan" disabled>Choose toy</button>
+      <button id="connect-toy" disabled>Connect</button>
+      <button id="disconnect-toy" disabled>Disconnect</button>
+    </div>
+    <dl class="metrics">
+      <div><dt>Battery</dt><dd id="battery">—</dd></div>
+      <div><dt>Firmware</dt><dd id="version">—</dd></div>
+      <div><dt>Sound</dt><dd id="sound-state">—</dd></div>
+    </dl>
+    <p id="error" role="alert" hidden></p>
+    <div class="mode" aria-label="Control mode">
+      <button id="manual" aria-pressed="false" disabled>Manual</button>
+      <button id="auto" aria-pressed="false" disabled>Automatic</button>
+    </div>
+    <div class="panels">
+      <section id="manual-panel" aria-labelledby="drive">
+        <h2 id="drive">Drive</h2>
+        <fieldset id="drive-controls" disabled>
+          <div class="drive-options" aria-label="Drive control">
+            <button id="choose-dpad" aria-pressed="true">D-pad</button>
+            <button id="choose-joystick" aria-pressed="false">Joystick</button>
+          </div>
+          <div id="dpad-panel">
+            <div class="dpad">
+              <button class="up" data-drive="forward" aria-label="Forward">↑</button>
+              <button class="left" data-drive="left" aria-label="Left">←</button>
+              <button class="stop" id="stop">Stop</button>
+              <button class="right" data-drive="right" aria-label="Right">→</button>
+              <button class="down" data-drive="back" aria-label="Backward">↓</button>
+            </div>
+            <label class="speed" for="speed">Speed <output id="speed-value">100%</output></label>
+            <input id="speed" type="range" min="10" max="100" step="5" value="100">
+            <p class="hint">Arrows set a heading. Tap to nudge, or hold to keep driving. Esc stops.</p>
+          </div>
+          <div id="joystick-panel" hidden>
+            <div id="joystick" class="joystick" role="group" aria-label="360-degree joystick" aria-describedby="joystick-hint">
+              <div class="joystick-thumb" aria-hidden="true"></div>
+            </div>
+            <p id="joystick-hint" class="hint">Drag outward to steer and set speed. Release to stop.</p>
+            <button id="joystick-stop" class="stop">Stop</button>
+          </div>
+        </fieldset>
+      </section>
+      <section id="auto-panel" aria-labelledby="auto-heading" hidden>
+        <h2 id="auto-heading">Automatic</h2>
+        <fieldset id="auto-controls" disabled>
+          <div class="auto-settings">
+            <label for="activity">Activity</label>
+            <select id="activity">
+              <option value="0">Explore</option>
+              <option value="1">Tricks</option>
+            </select>
+            <label for="minutes">Minutes</label>
+            <input id="minutes" type="number" min="1" max="20" value="5" required>
+          </div>
+          <p id="timer" role="status">Idle</p>
+          <div class="auto-actions">
+            <button id="auto-start">Start</button>
+            <button id="auto-pause" disabled>Pause</button>
+            <button id="auto-stop" disabled>Stop</button>
+          </div>
+        </fieldset>
+      </section>
+      <section aria-labelledby="tricks">
+        <h2 id="tricks">Tricks</h2>
+        <fieldset id="trick-controls" disabled>
+          <div class="tricks">
+            <button data-trick="spin">Spin</button>
+            <button data-trick="swing">Swing</button>
+            <button data-trick="turn">180° Turn</button>
+            <button data-trick="snake">Snake</button>
+            <button data-trick="drift">Drift</button>
+            <button data-trick="circle">Circle</button>
+          </div>
+          <div class="sound">
+            <button id="bark">Bark now</button>
+            <button id="sound-toggle" aria-pressed="false">Toy sound setting</button>
+          </div>
+          <p class="hint sound-hint">Bark now plays even when the toy sound setting is off.</p>
+        </fieldset>
+      </section>
+    </div>
+    <section class="console" aria-labelledby="console-heading">
+      <h2 id="console-heading">Bluetooth console</h2>
+      <pre id="console" tabindex="0" aria-label="Bluetooth log"></pre>
+    </section>
+  </main>
+</body>
+</html>
